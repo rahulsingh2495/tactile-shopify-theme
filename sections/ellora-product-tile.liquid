@@ -845,6 +845,49 @@
       padding-top: 24px;
       margin-bottom: 24px;
     }
+    #ellora-prod-tile-{{ section.id }} .el-pt-description-card {
+      border-top: 1px solid var(--el-pt-border);
+      padding-top: 24px;
+      margin-bottom: 24px;
+      font-family: var(--el-pt-font-sans);
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--el-pt-muted);
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-description-card p {
+      margin: 0 0 14px 0;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-description-card h3 {
+      font-family: var(--el-pt-font-heading, serif);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--el-pt-dark);
+      margin: 22px 0 10px 0;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-description-card table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 18px 0;
+      background: var(--el-pt-card-bg, #FAF8F5);
+      border: 1px solid var(--el-pt-border, #ECE7E1);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-description-card td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--el-pt-border, #ECE7E1);
+      font-size: 13.5px;
+      vertical-align: top;
+      color: var(--el-pt-dark);
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-description-card tr:last-child td {
+      border-bottom: none;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-description-card td:first-child {
+      width: 38%;
+      color: var(--el-pt-muted);
+      font-weight: 500;
+    }
 
     #ellora-prod-tile-{{ section.id }} .el-pt-specs-title {
       font-size: 12px;
@@ -980,6 +1023,13 @@
     {%- endif -%}
   {%- endfor -%}
 
+  {%- assign is_stone_panel = false -%}
+  {%- if prod_type_down contains 'stone panel' -%}
+    {%- unless is_mural -%}
+      {%- assign is_stone_panel = true -%}
+    {%- endunless -%}
+  {%- endif -%}
+
   <div class="el-pt-container">
 
     <!-- Breadcrumbs -->
@@ -988,6 +1038,8 @@
       <span class="sep">/</span>
       {%- if is_mural -%}
         <a href="/collections/all?filter=wallpaper">Wallpapers &amp; Murals</a>
+      {%- elsif is_stone_panel -%}
+        <a href="/collections/all-stone-panels">Stone Panels</a>
       {%- else -%}
         <a href="/collections/all">Tiles &amp; Stone</a>
       {%- endif -%}
@@ -1017,7 +1069,7 @@
             {%- comment -%} 1. Render exactly up to 4 Images first {%- endcomment -%}
             {%- for media in product.media -%}
               {%- if media.media_type != 'video' and media.media_type != 'external_video' -%}
-                {%- if pt_img_count < 4 -%}
+                {%- if pt_img_count < 8 -%}
                   {%- assign pt_img_count = pt_img_count | plus: 1 -%}
                   <div class="el-pt-thumb {% if pt_img_count == 1 %}is-active{% endif %}" 
                        data-media-id="{{ media.id }}" 
@@ -1030,7 +1082,7 @@
             {%- endfor -%}
 
             {%- if pt_img_count == 0 and product.images.size > 0 -%}
-              {%- for image in product.images limit: 4 -%}
+              {%- for image in product.images limit: 8 -%}
                 {%- assign pt_img_count = pt_img_count | plus: 1 -%}
                 <div class="el-pt-thumb {% if pt_img_count == 1 %}is-active{% endif %}" 
                      data-media-type="image" 
@@ -1111,10 +1163,12 @@
       <div class="el-pt-info">
 
         <div class="el-pt-kicker-row">
-          <span class="el-pt-kicker">{{ section.settings.kicker | default: 'NATURAL STONE & ARCHITECTURAL TILES' }}</span>
+          <span class="el-pt-kicker">{% if is_stone_panel %}NATURAL GWALIOR STONE PANEL{% else %}{{ section.settings.kicker | default: 'NATURAL STONE & ARCHITECTURAL TILES' }}{% endif %}</span>
           <span class="el-pt-badge">
             {%- if is_mural -%}
               {{ section.settings.mural_badge | default: 'Full Mural Set' }}
+            {%- elsif is_stone_panel -%}
+              Made to Order
             {%- else -%}
               {{ section.settings.selling_badge | default: 'Sold per M²' }}
             {%- endif -%}
@@ -1130,6 +1184,8 @@
           <span class="el-pt-price-unit">
             {%- if is_mural -%}
               {{ section.settings.mural_price_unit | default: '/ Complete Set' }}
+            {%- elsif is_stone_panel -%}
+              / Panel (made to order)
             {%- else -%}
               {{ section.settings.price_unit | default: '/ M² (ex. freight)' }}
             {%- endif -%}
@@ -1164,7 +1220,7 @@
               <span id="elMuralCalcCost"></span>
             </div>
           </div>
-        {%- elsif section.settings.show_calculator -%}
+        {%- elsif section.settings.show_calculator and is_stone_panel == false -%}
           <!-- Built-in Tile Area & Wastage Calculator -->
           <div class="el-pt-calc-box">
             <div class="el-pt-calc-header">
@@ -1232,7 +1288,9 @@
                       {%- elsif val_low contains 'cream' or val_low contains 'bone' or val_low contains 'calacatta' -%}{%- assign swatch_color = '#FDF6E2' -%}
                       {%- elsif val_low contains 'black' or val_low contains 'nero' -%}{%- assign swatch_color = '#1E1B18' -%}
                       {%- elsif val_low contains 'terracotta' or val_low contains 'cotto' or val_low contains 'sienna' -%}{%- assign swatch_color = '#CC9E8F' -%}
-                      {%- elsif val_low contains 'ochre' or val_low contains 'mustard' or val_low contains 'gold' -%}{%- assign swatch_color = '#C4823F' -%}
+                      {%- elsif val_low contains 'gold' -%}{%- assign swatch_color = '#D4AF37' -%}
+                      {%- elsif val_low contains 'ochre' or val_low contains 'mustard' -%}{%- assign swatch_color = '#C4823F' -%}
+                      {%- elsif val_low contains 'multi' or val_low contains 'mix' -%}{%- assign swatch_color = 'conic-gradient(from 180deg at 50% 50%, #C89D91 0deg, #D4AF37 90deg, #8BAAC1 180deg, #2D5A43 270deg, #C89D91 360deg)' -%}
                       {%- elsif val_low contains 'silver' -%}{%- assign swatch_color = '#C5C6C7' -%}
                       {%- elsif val_low contains 'walnut' or val_low contains 'wood' or val_low contains 'brown' -%}{%- assign swatch_color = '#5C4033' -%}
                       {%- elsif val_low contains 'sepia' or val_low contains 'taupe' -%}{%- assign swatch_color = '#7F675B' -%}
@@ -1246,7 +1304,7 @@
                               data-option-index="{{ forloop.parentloop.index0 }}" 
                               data-value="{{ value | escape }}"
                               title="{{ value | escape }}">
-                        <span class="el-pt-swatch-dot" style="background-color: {{ swatch_color }};"></span>
+                        <span class="el-pt-swatch-dot" style="background: {{ swatch_color }};"></span>
                         <span class="el-pt-swatch-name">{{ value }}</span>
                       </button>
                     {%- endfor -%}
@@ -1303,7 +1361,7 @@
         <div class="el-pt-actions-row">
           <div class="el-pt-stepper">
             <button type="button" class="el-pt-step-btn" id="elTileMinus">&minus;</button>
-            <input type="number" id="elTileQty" class="el-pt-step-input" value="{% if is_mural %}1{% else %}10{% endif %}" min="1">
+            <input type="number" id="elTileQty" class="el-pt-step-input" value="{% if is_mural or is_stone_panel %}1{% else %}10{% endif %}" min="1">
             <button type="button" class="el-pt-step-btn" id="elTilePlus">&plus;</button>
           </div>
           {%- if is_mural -%}
@@ -1350,6 +1408,13 @@
           </div>
         </div>
 
+        {%- if product.description != blank -%}
+          <div class="el-pt-description-card">
+            {{ product.description }}
+          </div>
+        {%- endif -%}
+
+        {%- unless is_stone_panel and product.description != blank -%}
         <!-- Architectural Specifications Table -->
         <div class="el-pt-specs-card">
           <h3 class="el-pt-specs-title">Material Specifications</h3>
@@ -1381,15 +1446,17 @@
           </div>
         </div>
 
+        {%- endunless -%}
+
         <!-- Accordions -->
         <div class="el-pt-acc-list">
           <div class="el-pt-acc-item is-open">
             <button type="button" class="el-pt-acc-trigger">
-              <span>Installation, Substrate &amp; Sealing</span>
+              <span>{% if is_stone_panel %}Made to Order &amp; Wall Installation{% else %}Installation, Substrate &amp; Sealing{% endif %}</span>
               <span>&plus;</span>
             </button>
             <div class="el-pt-acc-body">
-              <p>Natural travertine is porous and must be installed using a flexible white polymer-modified adhesive. Prior to grouting and once fixed, apply a breathable penetrating impregnator to protect against staining while retaining authentic natural vapor permeability.</p>
+              <p>{% if is_stone_panel %}Each stone panel is handcrafted to order from individual natural sandstone pieces. Install on structurally sound interior or exterior walls using a polymer-modified stone adhesive and seal as recommended for outdoor exposure.{% else %}Natural travertine is porous and must be installed using a flexible white polymer-modified adhesive. Prior to grouting and once fixed, apply a breathable penetrating impregnator to protect against staining while retaining authentic natural vapor permeability.{% endif %}</p>
             </div>
           </div>
 
