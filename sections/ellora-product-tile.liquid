@@ -183,6 +183,7 @@
 
     #ellora-prod-tile-{{ section.id }} .el-pt-main-media {
       flex: 1;
+      width: 100%;
       aspect-ratio: 4 / 5;
       background: #F0ECE7;
       border-radius: 2px;
@@ -214,7 +215,30 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      cursor: zoom-in;
       transition: transform 0.4s ease;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-zoom-btn {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--el-pt-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--el-pt-dark);
+      z-index: 10;
+      transition: all 0.2s ease;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-zoom-btn:hover {
+      background: #FFFFFF;
+      transform: scale(1.06);
     }
 
     #ellora-prod-tile-{{ section.id }} .el-pt-main-media:hover img {
@@ -257,6 +281,8 @@
     #ellora-prod-tile-{{ section.id }} .el-pt-info {
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      width: 100%;
     }
 
     #ellora-prod-tile-{{ section.id }} .el-pt-kicker-row {
@@ -975,10 +1001,16 @@
       #ellora-prod-tile-{{ section.id }} .el-pt-thumbs {
         flex-direction: row;
         width: 100%;
+        max-height: none;
         overflow-x: auto;
+        overflow-y: hidden;
+        padding-right: 0;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
       }
       #ellora-prod-tile-{{ section.id }} .el-pt-thumb {
-        width: 70px;
+        flex: 0 0 68px;
+        width: 68px;
       }
       #ellora-prod-tile-{{ section.id }} .el-pt-title {
         font-size: 32px;
@@ -1007,6 +1039,146 @@
         padding: 4px 10px;
         letter-spacing: 0.05em;
       }
+      #ellora-prod-tile-{{ section.id }} .el-pt-kicker-row {
+        flex-wrap: wrap;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-actions-row {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-stepper {
+        width: 100%;
+        justify-content: space-between;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-add-btn {
+        width: 100%;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-pincode-form {
+        flex-wrap: wrap;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-pincode-input {
+        min-width: 0;
+        width: 100%;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-pincode-btn {
+        width: 100%;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-description-card table,
+      #ellora-prod-tile-{{ section.id }} .el-pt-description-card tbody,
+      #ellora-prod-tile-{{ section.id }} .el-pt-description-card tr,
+      #ellora-prod-tile-{{ section.id }} .el-pt-description-card td {
+        display: block;
+        width: 100%;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-description-card tr {
+        border-bottom: 1px solid var(--el-pt-border, #ECE7E1);
+        padding: 10px 14px;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-description-card tr:last-child {
+        border-bottom: none;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-description-card td {
+        padding: 0;
+        border-bottom: none;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-description-card td:first-child {
+        width: 100%;
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-specs-grid {
+        grid-template-columns: 1fr;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-nav {
+        width: 38px;
+        height: 38px;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-prev { left: 10px; }
+      #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-next { right: 10px; }
+    }
+
+    /* Fullscreen Lightbox Preview */
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 14, 13, 0.94);
+      z-index: 99999999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-img {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      user-select: none;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-close {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: background 0.2s ease;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: background 0.2s ease;
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-nav:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-prev { left: 20px; }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-next { right: 20px; }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-counter {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 13px;
+      font-family: var(--el-pt-font-sans);
+      letter-spacing: 0.08em;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 6px 14px;
+      border-radius: 999px;
     }
   </style>
 
@@ -1147,6 +1319,15 @@
               {%- endif -%}
             {%- endif -%}
           </div>
+
+          <button type="button" class="el-pt-zoom-btn" id="elPtZoomBtn-{{ section.id }}" aria-label="View full screen image">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
 
           <button type="button" class="el-pt-wishlist-btn" 
                   data-product-id="{{ product.id | default: 'demo-tile' }}" 
@@ -1487,6 +1668,21 @@
 
   </div>
 
+  <!-- Fullscreen Image Preview Lightbox -->
+  <div class="el-pt-lightbox" id="elPtLightbox-{{ section.id }}" role="dialog" aria-modal="true" aria-hidden="true" inert>
+    <button type="button" class="el-pt-lightbox-close" id="elPtLightboxClose-{{ section.id }}" aria-label="Close full screen preview">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+    <button type="button" class="el-pt-lightbox-nav el-pt-lightbox-prev" id="elPtLightboxPrev-{{ section.id }}" aria-label="Previous image">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <img src="" alt="{{ product.title | escape }}" class="el-pt-lightbox-img" id="elPtLightboxImg-{{ section.id }}">
+    <button type="button" class="el-pt-lightbox-nav el-pt-lightbox-next" id="elPtLightboxNext-{{ section.id }}" aria-label="Next image">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+    <div class="el-pt-lightbox-counter" id="elPtLightboxCounter-{{ section.id }}">1 / 1</div>
+  </div>
+
   <!-- Sample Unavailable / Consultation Modal -->
   <div class="el-sample-modal-backdrop" id="elSampleModal-{{ section.id }}" aria-hidden="true" role="dialog" aria-modal="true" inert>
     <div class="el-sample-modal-dialog">
@@ -1565,7 +1761,72 @@
       });
     });
 
-    // Dynamic Variant Pill Selection
+    // Fullscreen Lightbox Preview for Featured & Gallery Images
+    var lightbox = document.getElementById('elPtLightbox-{{ section.id }}');
+    var lightboxImg = document.getElementById('elPtLightboxImg-{{ section.id }}');
+    var lightboxClose = document.getElementById('elPtLightboxClose-{{ section.id }}');
+    var lightboxPrev = document.getElementById('elPtLightboxPrev-{{ section.id }}');
+    var lightboxNext = document.getElementById('elPtLightboxNext-{{ section.id }}');
+    var lightboxCounter = document.getElementById('elPtLightboxCounter-{{ section.id }}');
+    var zoomBtn = document.getElementById('elPtZoomBtn-{{ section.id }}');
+    var imageUrls = [];
+    thumbs.forEach(function(t) {
+      if (t.getAttribute('data-media-type') !== 'video') {
+        var src = t.getAttribute('data-src');
+        if (src) imageUrls.push(src);
+      }
+    });
+    if (!imageUrls.length && mainImg && mainImg.src) imageUrls.push(mainImg.src);
+    var currentLbIndex = 0;
+
+    function updateLightboxSlide(idx) {
+      if (!imageUrls.length) return;
+      currentLbIndex = (idx + imageUrls.length) % imageUrls.length;
+      if (lightboxImg) lightboxImg.src = imageUrls[currentLbIndex];
+      if (lightboxCounter) lightboxCounter.textContent = (currentLbIndex + 1) + ' / ' + imageUrls.length;
+      var showNav = imageUrls.length > 1;
+      if (lightboxPrev) lightboxPrev.style.display = showNav ? 'flex' : 'none';
+      if (lightboxNext) lightboxNext.style.display = showNav ? 'flex' : 'none';
+    }
+
+    function openLightbox() {
+      if (!lightbox || !imageUrls.length) return;
+      var activeThumb = root.querySelector('.el-pt-thumb.is-active');
+      var activeSrc = activeThumb && activeThumb.getAttribute('data-media-type') !== 'video' ? activeThumb.getAttribute('data-src') : (mainImg ? mainImg.src : '');
+      var foundIdx = imageUrls.indexOf(activeSrc);
+      updateLightboxSlide(foundIdx >= 0 ? foundIdx : 0);
+      lightbox.classList.add('is-open');
+      lightbox.removeAttribute('inert');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      if (!lightbox) return;
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('inert', '');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    if (mainImg) mainImg.addEventListener('click', openLightbox);
+    if (zoomBtn) zoomBtn.addEventListener('click', function(e) { e.stopPropagation(); openLightbox(); });
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    if (lightboxPrev) lightboxPrev.addEventListener('click', function(e) { e.stopPropagation(); updateLightboxSlide(currentLbIndex - 1); });
+    if (lightboxNext) lightboxNext.addEventListener('click', function(e) { e.stopPropagation(); updateLightboxSlide(currentLbIndex + 1); });
+    if (lightbox) {
+      lightbox.addEventListener('click', function(e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+    }
+    document.addEventListener('keydown', function(e) {
+      if (!lightbox || !lightbox.classList.contains('is-open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') updateLightboxSlide(currentLbIndex - 1);
+      if (e.key === 'ArrowRight') updateLightboxSlide(currentLbIndex + 1);
+    });
+
+        // Dynamic Variant Pill Selection
     var masterSelect = root.querySelector('#elTileMasterSelect-{{ section.id }}');
     var priceDisplay = root.querySelector('.el-pt-price');
     var currentVariantId = {{ product.selected_or_first_available_variant.id | default: 0 }};
