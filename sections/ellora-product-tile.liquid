@@ -44,6 +44,9 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       padding-top: var(--el-pt-padding-top);
       padding-bottom: var(--el-pt-padding-bottom);
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     #ellora-prod-tile-{{ section.id }} *,
@@ -126,6 +129,9 @@
       gap: 16px;
       position: sticky;
       top: 100px;
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
     }
 
     #ellora-prod-tile-{{ section.id }} .el-pt-thumbs {
@@ -991,7 +997,7 @@
         width: 92%;
       }
       #ellora-prod-tile-{{ section.id }} .el-pt-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 36px;
       }
       #ellora-prod-tile-{{ section.id }} .el-pt-gallery {
@@ -1001,6 +1007,8 @@
       #ellora-prod-tile-{{ section.id }} .el-pt-thumbs {
         flex-direction: row;
         width: 100%;
+        min-width: 0;
+        max-width: 100%;
         max-height: none;
         overflow-x: auto;
         overflow-y: hidden;
@@ -1052,6 +1060,28 @@
       }
       #ellora-prod-tile-{{ section.id }} .el-pt-add-btn {
         width: 100%;
+        flex: 1 1 100%;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-sample-btn {
+        height: auto;
+        min-height: 48px;
+        padding: 12px 14px;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.35;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-pill-btn {
+        max-width: 100%;
+        white-space: normal;
+        text-align: left;
+        line-height: 1.35;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-pincode-notes {
+        word-break: break-word;
+      }
+      #ellora-prod-tile-{{ section.id }} .el-pt-description-card {
+        word-break: break-word;
+        overflow-wrap: break-word;
       }
       #ellora-prod-tile-{{ section.id }} .el-pt-pincode-form {
         flex-wrap: wrap;
