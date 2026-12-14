@@ -126,8 +126,8 @@
     /* Left: Gallery */
     #ellora-prod-tile-{{ section.id }} .el-pt-gallery {
       display: flex;
-      flex-direction: column-reverse;
-      gap: 14px;
+      flex-direction: row;
+      gap: 16px;
       position: sticky;
       top: 100px;
       min-width: 0;
@@ -137,23 +137,21 @@
 
     #ellora-prod-tile-{{ section.id }} .el-pt-thumbs {
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
       gap: 12px;
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
+      width: 86px;
+      flex-shrink: 0;
+      max-height: 580px;
+      overflow-y: auto;
+      overflow-x: hidden;
       scrollbar-width: thin;
       scrollbar-color: var(--el-pt-border) transparent;
-      padding-bottom: 6px;
-      -webkit-overflow-scrolling: touch;
+      padding-right: 4px;
     }
 
     #ellora-prod-tile-{{ section.id }} .el-pt-thumb {
       position: relative;
-      flex: 0 0 84px;
-      width: 84px;
+      width: 100%;
       aspect-ratio: 1 / 1;
       border: 1px solid var(--el-pt-border);
       border-radius: 2px;
@@ -1283,13 +1281,24 @@
       <div class="el-pt-gallery">
         <div class="el-pt-thumbs">
           {%- if product.media.size > 0 or product.images.size > 0 -%}
+            {%- if pt_distinct_variant_imgs > 1 -%}
+              {%- assign pt_init_var_img = product.selected_or_first_available_variant.featured_image | default: product.featured_image -%}
+              {%- if pt_init_var_img -%}
+                {%- assign pt_img_count = pt_img_count | plus: 1 -%}
+                <div class="el-pt-thumb el-pt-thumb-variant is-active"
+                     data-media-type="image"
+                     data-src="{{ pt_init_var_img | image_url: width: 1400 }}">
+                  <img src="{{ pt_init_var_img | image_url: width: 180 }}" alt="{{ product.title | escape }}" loading="lazy">
+                </div>
+              {%- endif -%}
+            {%- endif -%}
             {%- comment -%} 1. Render exactly up to 4 Images first {%- endcomment -%}
             {%- for media in product.media -%}
               {%- if media.media_type != 'video' and media.media_type != 'external_video' -%}
                 {%- assign is_variant_only_media = false -%}
                 {%- if pt_distinct_variant_imgs > 1 -%}
                   {%- assign m_id_token = media.id | append: ',' -%}
-                  {%- if pt_variant_media_ids contains m_id_token and media.id != product.featured_media.id -%}
+                  {%- if pt_variant_media_ids contains m_id_token -%}
                     {%- assign is_variant_only_media = true -%}
                   {%- endif -%}
                 {%- endif -%}
@@ -1948,7 +1957,15 @@
           }
           mainImg.style.display = 'block';
           mainImg.src = vImg;
-          thumbs.forEach(function(t) { t.classList.remove('is-active'); });
+          var topVarThumb = root.querySelector('.el-pt-thumb-variant') || thumbs[0];
+          if (topVarThumb) {
+            topVarThumb.setAttribute('data-src', vImg);
+            var topThumbImg = topVarThumb.querySelector('img');
+            if (topThumbImg) topThumbImg.src = vImg;
+            thumbs.forEach(function(t) { t.classList.remove('is-active'); });
+            topVarThumb.classList.add('is-active');
+            if (imageUrls.length) imageUrls[0] = vImg;
+          }
         }
 
         if (muralSetInput) { calculateMuralSets(); } else { calculateTiles(); }
