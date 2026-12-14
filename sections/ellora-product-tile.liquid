@@ -1572,7 +1572,7 @@
         <div class="el-pt-actions-row">
           <div class="el-pt-stepper">
             <button type="button" class="el-pt-step-btn" id="elTileMinus">&minus;</button>
-            <input type="number" id="elTileQty" class="el-pt-step-input" value="{% if is_mural or is_stone_panel %}1{% else %}10{% endif %}" min="1">
+            <input type="number" id="elTileQty" class="el-pt-step-input" value="1" min="1">
             <button type="button" class="el-pt-step-btn" id="elTilePlus">&plus;</button>
           </div>
           {%- if is_mural -%}
@@ -1956,7 +1956,8 @@
     var muralCalcCost = root.querySelector('#elMuralCalcCost');
 
     function calculateTiles() {
-      var area = parseFloat(areaInput ? areaInput.value : 12) || 0;
+      if (!areaInput) return;
+      var area = parseFloat(areaInput.value) || 0;
       var boxSize = parseFloat(boxInput ? boxInput.value : 1.44) || 1.44;
       var hasWastage = wastageCheck ? wastageCheck.checked : true;
 
