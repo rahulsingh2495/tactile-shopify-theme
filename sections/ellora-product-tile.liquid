@@ -1280,61 +1280,63 @@
 
       <div class="el-pt-gallery">
         <div class="el-pt-thumbs">
-          {%- if product.media.size > 0 or product.images.size > 0 -%}
-            {%- if pt_distinct_variant_imgs > 1 -%}
-              {%- assign pt_init_var_img = product.selected_or_first_available_variant.featured_image | default: product.featured_image -%}
-              {%- if pt_init_var_img -%}
-                {%- assign pt_img_count = pt_img_count | plus: 1 -%}
-                <div class="el-pt-thumb el-pt-thumb-variant is-active"
-                     data-media-type="image"
-                     data-src="{{ pt_init_var_img | image_url: width: 1400 }}">
-                  <img src="{{ pt_init_var_img | image_url: width: 180 }}" alt="{{ product.title | escape }}" loading="lazy">
-                </div>
-              {%- endif -%}
-            {%- endif -%}
-            {%- comment -%} 1. Render exactly up to 4 Images first {%- endcomment -%}
+          {%- if product.media.size > 0 -%}
             {%- for media in product.media -%}
-              {%- if media.media_type != 'video' and media.media_type != 'external_video' -%}
-                {%- assign is_variant_only_media = false -%}
-                {%- if pt_distinct_variant_imgs > 1 -%}
-                  {%- assign m_id_token = media.id | append: ',' -%}
-                  {%- if pt_variant_media_ids contains m_id_token -%}
-                    {%- assign is_variant_only_media = true -%}
-                  {%- endif -%}
+              {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+                <div class="el-pt-thumb el-pt-thumb-video"
+                     data-media-id="{{ media.id }}"
+                     data-media-type="video"
+                     data-src="{{ media.preview_image | default: product.featured_image | image_url: width: 1400 }}"
+                     title="Play Product Video">
+                  <img src="{{ media.preview_image | default: product.featured_image | image_url: width: 180 }}" alt="{{ product.title | escape }} Video" loading="lazy">
+                  <span class="el-pt-video-badge" aria-label="Video">
+                    <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                  </span>
+                </div>
+              {%- else -%}
+                {%- assign pt_img_count = pt_img_count | plus: 1 -%}
+                {%- assign is_thumb_active = false -%}
+                {%- if product.selected_or_first_available_variant.featured_media and product.selected_or_first_available_variant.featured_media.id == media.id -%}
+                  {%- assign is_thumb_active = true -%}
+                {%- elsif product.selected_or_first_available_variant.featured_media == nil and forloop.first -%}
+                  {%- assign is_thumb_active = true -%}
                 {%- endif -%}
-                {%- unless is_variant_only_media -%}
-                {%- if pt_img_count < 8 -%}
-                  {%- assign pt_img_count = pt_img_count | plus: 1 -%}
-                  <div class="el-pt-thumb {% if pt_img_count == 1 %}is-active{% endif %}" 
-                       data-media-id="{{ media.id }}" 
-                       data-media-type="image" 
-                       data-src="{{ media.preview_image | default: media | image_url: width: 1400 }}">
-                    <img src="{{ media.preview_image | default: media | image_url: width: 180 }}" alt="{{ media.alt | default: product.title | escape }}" loading="lazy">
-                  </div>
-                {%- endif -%}
-                {%- endunless -%}
+                <div class="el-pt-thumb {% if is_thumb_active %}is-active{% endif %}"
+                     data-media-id="{{ media.id }}"
+                     data-media-type="image"
+                     data-src="{{ media.preview_image | default: media | image_url: width: 1400 }}">
+                  <img src="{{ media.preview_image | default: media | image_url: width: 180 }}" alt="{{ media.alt | default: product.title | escape }}" loading="lazy">
+                </div>
               {%- endif -%}
             {%- endfor -%}
-
-            {%- if pt_img_count == 0 and product.images.size > 0 -%}
-              {%- for image in product.images limit: 8 -%}
-                {%- assign pt_img_count = pt_img_count | plus: 1 -%}
-                <div class="el-pt-thumb {% if pt_img_count == 1 %}is-active{% endif %}" 
-                     data-media-type="image" 
-                     data-src="{{ image | image_url: width: 1400 }}">
-                  <img src="{{ image | image_url: width: 180 }}" alt="{{ image.alt | default: product.title | escape }}" loading="lazy">
-                </div>
-              {%- endfor -%}
-            {%- endif -%}
-
-            {%- comment -%} 2. Render 1 Video strictly as the LAST item (Position 5) {%- endcomment -%}
-            {%- if pt_prod_video != nil -%}
-              <div class="el-pt-thumb el-pt-thumb-video" 
-                   data-media-id="video-{{ section.id }}" 
-                   data-media-type="video" 
-                   data-src="{{ pt_prod_video.preview_image | default: product.featured_image | image_url: width: 1400 }}"
+            {%- if pt_prod_video == nil and product.metafields.custom.video != blank -%}
+              <div class="el-pt-thumb el-pt-thumb-video"
+                   data-media-id="video-{{ section.id }}"
+                   data-media-type="video"
+                   data-src="{{ product.featured_image | image_url: width: 1400 }}"
                    title="Play Product Video">
-                <img src="{{ pt_prod_video.preview_image | default: product.featured_image | image_url: width: 180 }}" alt="{{ product.title | escape }} Video" loading="lazy">
+                <img src="{{ product.featured_image | image_url: width: 180 }}" alt="{{ product.title | escape }} Video" loading="lazy">
+                <span class="el-pt-video-badge" aria-label="Video">
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                </span>
+              </div>
+            {%- endif -%}
+          {%- elsif product.images.size > 0 -%}
+            {%- for image in product.images -%}
+              {%- assign pt_img_count = pt_img_count | plus: 1 -%}
+              <div class="el-pt-thumb {% if pt_img_count == 1 %}is-active{% endif %}"
+                   data-media-type="image"
+                   data-src="{{ image | image_url: width: 1400 }}">
+                <img src="{{ image | image_url: width: 180 }}" alt="{{ image.alt | default: product.title | escape }}" loading="lazy">
+              </div>
+            {%- endfor -%}
+            {%- if pt_prod_video != nil -%}
+              <div class="el-pt-thumb el-pt-thumb-video"
+                   data-media-id="video-{{ section.id }}"
+                   data-media-type="video"
+                   data-src="{{ product.featured_image | image_url: width: 1400 }}"
+                   title="Play Product Video">
+                <img src="{{ product.featured_image | image_url: width: 180 }}" alt="{{ product.title | escape }} Video" loading="lazy">
                 <span class="el-pt-video-badge" aria-label="Video">
                   <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                 </span>
@@ -1594,7 +1596,8 @@
               data-opt1="{{ variant.option1 | escape }}"
               data-opt2="{{ variant.option2 | escape }}"
               data-opt3="{{ variant.option3 | escape }}"
-              data-img="{% if variant.featured_image %}{{ variant.featured_image | image_url: width: 1200 }}{% endif %}"
+              data-img="{% if variant.featured_image %}{{ variant.featured_image | image_url: width: 1400 }}{% endif %}"
+              data-media-id="{% if variant.featured_media %}{{ variant.featured_media.id }}{% endif %}"
               data-box-size="{{ variant.metafields.custom.box_size | default: variant.metafields.ellora.box_size | default: variant.metafields.custom.coverage | default: section.settings.box_size | default: 1.44 }}">
               {{ variant.title }}
             </option>
@@ -1957,14 +1960,11 @@
           }
           mainImg.style.display = 'block';
           mainImg.src = vImg;
-          var topVarThumb = root.querySelector('.el-pt-thumb-variant') || thumbs[0];
-          if (topVarThumb) {
-            topVarThumb.setAttribute('data-src', vImg);
-            var topThumbImg = topVarThumb.querySelector('img');
-            if (topThumbImg) topThumbImg.src = vImg;
-            thumbs.forEach(function(t) { t.classList.remove('is-active'); });
-            topVarThumb.classList.add('is-active');
-            if (imageUrls.length) imageUrls[0] = vImg;
+          var vMediaId = matchedOpt.getAttribute('data-media-id');
+          thumbs.forEach(function(t) { t.classList.remove('is-active'); });
+          var matchedThumb = vMediaId ? root.querySelector('.el-pt-thumb[data-media-id="' + vMediaId + '"]') : null;
+          if (matchedThumb) {
+            matchedThumb.classList.add('is-active');
           }
         }
 
