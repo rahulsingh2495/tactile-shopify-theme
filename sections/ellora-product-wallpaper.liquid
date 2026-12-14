@@ -1063,11 +1063,11 @@
           <div id="elPwVideoWrap-{{ section.id }}" class="el-pw-video-wrap" style="display: none;">
             {%- if pw_prod_video != nil -%}
               {%- if pw_prod_video.media_type == 'video' -%}
-                {{ pw_prod_video | video_tag: controls: true, autoplay: false, loop: true, muted: true, playsinline: true, preload: 'metadata', class: 'el-pw-video-player' }}
+                {{ pw_prod_video | video_tag: controls: false, autoplay: false, loop: true, muted: true, playsinline: true, preload: 'metadata', class: 'el-pw-video-player' }}
               {%- elsif pw_prod_video.media_type == 'external_video' -%}
                 {{ pw_prod_video | external_video_tag: class: 'el-pw-video-player' }}
               {%- elsif product.metafields.custom.video != blank -%}
-                <video class="el-pw-video-player" controls loop muted playsinline preload="metadata">
+                <video class="el-pw-video-player" loop muted playsinline preload="metadata">
                   <source src="{{ product.metafields.custom.video }}" type="video/mp4">
                 </video>
               {%- endif -%}
