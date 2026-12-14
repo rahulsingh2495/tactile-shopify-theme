@@ -1339,11 +1339,11 @@
           <div id="elPtVideoWrap-{{ section.id }}" class="el-pt-video-wrap" style="display: none;">
             {%- if pt_prod_video != nil -%}
               {%- if pt_prod_video.media_type == 'video' -%}
-                {{ pt_prod_video | video_tag: controls: true, autoplay: false, loop: true, playsinline: true, preload: 'metadata', class: 'el-pt-video-player' }}
+                {{ pt_prod_video | video_tag: controls: true, autoplay: false, loop: true, muted: true, playsinline: true, preload: 'metadata', class: 'el-pt-video-player' }}
               {%- elsif pt_prod_video.media_type == 'external_video' -%}
                 {{ pt_prod_video | external_video_tag: class: 'el-pt-video-player' }}
               {%- elsif product.metafields.custom.video != blank -%}
-                <video class="el-pt-video-player" controls loop playsinline preload="metadata">
+                <video class="el-pt-video-player" controls loop muted playsinline preload="metadata">
                   <source src="{{ product.metafields.custom.video }}" type="video/mp4">
                 </video>
               {%- endif -%}
@@ -1774,6 +1774,7 @@
           if (videoWrap) {
             videoWrap.style.display = 'block';
             if (videoEl) {
+              videoEl.muted = true;
               videoEl.currentTime = 0;
               videoEl.play().catch(function() {});
             }
