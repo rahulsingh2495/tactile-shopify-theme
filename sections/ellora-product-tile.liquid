@@ -126,7 +126,8 @@
     /* Left: Gallery */
     #ellora-prod-tile-{{ section.id }} .el-pt-gallery {
       display: flex;
-      gap: 16px;
+      flex-direction: column-reverse;
+      gap: 14px;
       position: sticky;
       top: 100px;
       min-width: 0;
@@ -136,20 +137,23 @@
 
     #ellora-prod-tile-{{ section.id }} .el-pt-thumbs {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       gap: 12px;
-      width: 86px;
-      flex-shrink: 0;
-      max-height: 580px;
-      overflow-y: auto;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
       scrollbar-width: thin;
       scrollbar-color: var(--el-pt-border) transparent;
-      padding-right: 4px;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
     }
 
     #ellora-prod-tile-{{ section.id }} .el-pt-thumb {
       position: relative;
-      width: 100%;
+      flex: 0 0 84px;
+      width: 84px;
       aspect-ratio: 1 / 1;
       border: 1px solid var(--el-pt-border);
       border-radius: 2px;
@@ -1253,6 +1257,17 @@
 
       <!-- Left: Gallery (Strict 4 Images + 1 Video at Last) -->
       {%- assign pt_img_count = 0 -%}
+      {%- assign pt_variant_media_ids = '' -%}
+      {%- assign pt_distinct_variant_imgs = 0 -%}
+      {%- for v in product.variants -%}
+        {%- if v.featured_media -%}
+          {%- assign v_mid = v.featured_media.id | append: ',' -%}
+          {%- unless pt_variant_media_ids contains v_mid -%}
+            {%- assign pt_variant_media_ids = pt_variant_media_ids | append: v_mid -%}
+            {%- assign pt_distinct_variant_imgs = pt_distinct_variant_imgs | plus: 1 -%}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
       {%- assign pt_prod_video = nil -%}
       {%- for media in product.media -%}
         {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
@@ -1271,6 +1286,14 @@
             {%- comment -%} 1. Render exactly up to 4 Images first {%- endcomment -%}
             {%- for media in product.media -%}
               {%- if media.media_type != 'video' and media.media_type != 'external_video' -%}
+                {%- assign is_variant_only_media = false -%}
+                {%- if pt_distinct_variant_imgs > 1 -%}
+                  {%- assign m_id_token = media.id | append: ',' -%}
+                  {%- if pt_variant_media_ids contains m_id_token and media.id != product.featured_media.id -%}
+                    {%- assign is_variant_only_media = true -%}
+                  {%- endif -%}
+                {%- endif -%}
+                {%- unless is_variant_only_media -%}
                 {%- if pt_img_count < 8 -%}
                   {%- assign pt_img_count = pt_img_count | plus: 1 -%}
                   <div class="el-pt-thumb {% if pt_img_count == 1 %}is-active{% endif %}" 
@@ -1280,6 +1303,7 @@
                     <img src="{{ media.preview_image | default: media | image_url: width: 180 }}" alt="{{ media.alt | default: product.title | escape }}" loading="lazy">
                   </div>
                 {%- endif -%}
+                {%- endunless -%}
               {%- endif -%}
             {%- endfor -%}
 
@@ -1332,7 +1356,7 @@
 
         <div class="el-pt-main-media">
           <img id="elPtMainImage-{{ section.id }}" 
-               src="{% if product.featured_image %}{{ product.featured_image | image_url: width: 1200 }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1200&auto=format&fit=crop{% endif %}" 
+               src="{% if product.selected_or_first_available_variant.featured_image %}{{ product.selected_or_first_available_variant.featured_image | image_url: width: 1200 }}{% elsif product.featured_image %}{{ product.featured_image | image_url: width: 1200 }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1200&auto=format&fit=crop{% endif %}" 
                alt="{{ product.title | default: 'Roman Travertine Honed Slab' | escape }}" 
                loading="eager">
 
@@ -1821,10 +1845,13 @@
     }
 
     function openLightbox() {
-      if (!lightbox || !imageUrls.length) return;
-      var activeThumb = root.querySelector('.el-pt-thumb.is-active');
-      var activeSrc = activeThumb && activeThumb.getAttribute('data-media-type') !== 'video' ? activeThumb.getAttribute('data-src') : (mainImg ? mainImg.src : '');
-      var foundIdx = imageUrls.indexOf(activeSrc);
+      if (!lightbox) return;
+      var currentTopSrc = mainImg && mainImg.src ? mainImg.src : '';
+      if (currentTopSrc && imageUrls.indexOf(currentTopSrc) === -1) {
+        imageUrls.unshift(currentTopSrc);
+      }
+      if (!imageUrls.length) return;
+      var foundIdx = imageUrls.indexOf(currentTopSrc);
       updateLightboxSlide(foundIdx >= 0 ? foundIdx : 0);
       lightbox.classList.add('is-open');
       lightbox.removeAttribute('inert');
@@ -1915,7 +1942,13 @@
 
         var vImg = matchedOpt.getAttribute('data-img');
         if (vImg && mainImg) {
+          if (videoWrap) {
+            videoWrap.style.display = 'none';
+            if (videoEl) videoEl.pause();
+          }
+          mainImg.style.display = 'block';
           mainImg.src = vImg;
+          thumbs.forEach(function(t) { t.classList.remove('is-active'); });
         }
 
         if (muralSetInput) { calculateMuralSets(); } else { calculateTiles(); }
