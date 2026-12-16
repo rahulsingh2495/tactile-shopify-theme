@@ -120,16 +120,20 @@
       display: grid;
       grid-template-columns: 1.15fr 1fr;
       gap: 64px;
-      align-items: flex-start;
+      align-items: start;
     }
 
     /* Left: Gallery */
     #ellora-prod-tile-{{ section.id }} .el-pt-gallery {
       display: flex;
       flex-direction: row;
+      align-items: flex-start;
+      align-self: start;
       gap: 16px;
-      position: sticky;
-      top: 100px;
+      position: relative;
+      top: auto;
+      margin-top: 0;
+      padding-top: 0;
       min-width: 0;
       max-width: 100%;
       width: 100%;
@@ -289,6 +293,9 @@
     #ellora-prod-tile-{{ section.id }} .el-pt-info {
       display: flex;
       flex-direction: column;
+      align-self: start;
+      margin-top: 0;
+      padding-top: 0;
       min-width: 0;
       width: 100%;
     }
