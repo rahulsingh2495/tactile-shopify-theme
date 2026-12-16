@@ -190,6 +190,7 @@
       padding: 2px 4px;
       border-radius: 2px;
       line-height: 1.2;
+      z-index: 5;
       pointer-events: none;
     }
 
@@ -1326,11 +1327,19 @@
         <div class="el-pt-thumbs">
           {%- if product.media.size > 0 -%}
             {%- assign pt_has_alt_ai = false -%}
+            {%- assign pt_total_images = 0 -%}
             {%- for m in product.media -%}
+              {%- if m.media_type != 'video' and m.media_type != 'external_video' -%}
+                {%- assign pt_total_images = pt_total_images | plus: 1 -%}
+              {%- endif -%}
               {%- assign m_alt_low = m.alt | default: '' | downcase -%}
               {%- if m_alt_low contains 'ai render' -%}{%- assign pt_has_alt_ai = true -%}{%- endif -%}
             {%- endfor -%}
-            {%- assign pt_second_last_idx = product.media.size | minus: 1 -%}
+            {%- if pt_prod_video != nil -%}
+              {%- assign pt_ai_target_img = pt_total_images -%}
+            {%- else -%}
+              {%- assign pt_ai_target_img = pt_total_images | minus: 1 -%}
+            {%- endif -%}
             {%- for media in product.media -%}
               {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
                 <div class="el-pt-thumb el-pt-thumb-video"
@@ -1355,7 +1364,7 @@
                 {%- assign media_alt_low = media.alt | default: '' | downcase -%}
                 {%- if pt_has_alt_ai -%}
                   {%- if media_alt_low contains 'ai render' -%}{%- assign is_ai_render = true -%}{%- endif -%}
-                {%- elsif product.media.size >= 2 and forloop.index == pt_second_last_idx -%}
+                {%- elsif pt_ai_target_img >= 1 and pt_img_count == pt_ai_target_img -%}
                   {%- assign is_ai_render = true -%}
                 {%- endif -%}
                 <div class="el-pt-thumb {% if is_thumb_active %}is-active{% endif %}"
