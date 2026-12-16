@@ -2262,7 +2262,19 @@
       var infoEl = root.querySelector('.el-pt-info');
       if (!galleryEl || !infoEl) return;
       if (window.innerWidth > 900) {
-        infoEl.style.minHeight = galleryEl.offsetHeight + 'px';
+        infoEl.style.minHeight = '';
+        var accItems = infoEl.querySelectorAll('.el-pt-acc-item');
+        var openItem = infoEl.querySelector('.el-pt-acc-item.is-open');
+        var openBody = openItem ? openItem.querySelector('.el-pt-acc-body') : null;
+        var openBodyH = openBody ? openBody.scrollHeight + 18 : 0;
+        var maxBodyH = openBodyH;
+        accItems.forEach(function(it) {
+          var b = it.querySelector('.el-pt-acc-body');
+          if (b && (b.scrollHeight + 18) > maxBodyH) maxBodyH = b.scrollHeight + 18;
+        });
+        var baseInfoH = infoEl.offsetHeight - openBodyH;
+        var lockedH = Math.max(galleryEl.offsetHeight, baseInfoH + maxBodyH);
+        infoEl.style.minHeight = lockedH + 'px';
       } else {
         infoEl.style.minHeight = '';
       }
