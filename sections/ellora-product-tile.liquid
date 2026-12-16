@@ -121,6 +121,7 @@
       grid-template-columns: 1.15fr 1fr;
       gap: 64px;
       align-items: start;
+      overflow-anchor: none;
     }
 
     /* Left: Gallery */
@@ -336,6 +337,7 @@
       padding-top: 0;
       min-width: 0;
       width: 100%;
+      overflow-anchor: none;
     }
 
     #ellora-prod-tile-{{ section.id }} .el-pt-kicker-row {
@@ -1003,6 +1005,7 @@
     /* Accordions */
     #ellora-prod-tile-{{ section.id }} .el-pt-acc-list {
       border-top: 1px solid var(--el-pt-border);
+      overflow-anchor: none;
     }
 
     #ellora-prod-tile-{{ section.id }} .el-pt-acc-item {
@@ -2254,6 +2257,19 @@
     }
 
     // Accordions
+    function syncPdpMinHeight() {
+      var galleryEl = root.querySelector('.el-pt-gallery');
+      var infoEl = root.querySelector('.el-pt-info');
+      if (!galleryEl || !infoEl) return;
+      if (window.innerWidth > 900) {
+        infoEl.style.minHeight = galleryEl.offsetHeight + 'px';
+      } else {
+        infoEl.style.minHeight = '';
+      }
+    }
+    syncPdpMinHeight();
+    window.addEventListener('resize', syncPdpMinHeight);
+
     var accTriggers = root.querySelectorAll('.el-pt-acc-trigger');
     accTriggers.forEach(function(trig) {
       trig.addEventListener('click', function() {
