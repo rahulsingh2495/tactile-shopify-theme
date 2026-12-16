@@ -1931,7 +1931,7 @@
     var descCard = root.querySelector('.el-pt-description-card');
     var dynamicAccList = document.getElementById('elPtDynamicAccList-{{ section.id }}');
     if (descCard && dynamicAccList) {
-      var h3s = Array.prototype.slice.call(descCard.querySelectorAll('h3'));
+      var h3s = Array.prototype.slice.call(descCard.querySelectorAll('h2, h3, h4'));
       var accCreated = 0;
       h3s.forEach(function(h3) {
         var titleText = (h3.textContent || '').trim();
@@ -1939,7 +1939,7 @@
         var bodyNodes = [];
         var next = h3.nextSibling;
         while (next) {
-          if (next.nodeType === 1 && next.tagName === 'H3') break;
+          if (next.nodeType === 1 && /^H[2-4]$/.test(next.tagName)) break;
           var following = next.nextSibling;
           bodyNodes.push(next);
           next = following;
