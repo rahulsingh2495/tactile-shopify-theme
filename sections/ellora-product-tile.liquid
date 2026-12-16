@@ -1194,7 +1194,24 @@
       visibility: visible;
       pointer-events: auto;
     }
-    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-img {
+    #ellora-prod-tile-{{ section.id }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-video-wrap {
+      max-width: 90vw;
+      max-height: 85vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-video-wrap video,
+    #ellora-prod-tile-{{ section.id }} .el-pt-lightbox-video-wrap iframe {
+      max-width: 90vw;
+      max-height: 85vh;
+      display: block;
+    }} .el-pt-lightbox-img {
       max-width: 90vw;
       max-height: 85vh;
       object-fit: contain;
@@ -1499,7 +1516,7 @@
             {%- if is_mural -%}
               {{ section.settings.mural_price_unit | default: '/ Complete Set' }}
             {%- elsif is_stone_panel -%}
-              / Panel (made to order)
+              / Panel
             {%- else -%}
               {{ section.settings.price_unit | default: '/ M² (ex. freight)' }}
             {%- endif -%}
@@ -1763,7 +1780,11 @@
 
         {%- endunless -%}
 
-        <!-- Accordions -->
+        <!-- Dynamic Accordions built from product.description <h3> sections -->
+        <div class="el-pt-acc-list" id="elPtDynamicAccList-{{ section.id }}" style="display:none;"></div>
+
+        {%- unless is_stone_panel and product.description != blank -%}
+        <!-- Accordions (Tiles) -->
         <div class="el-pt-acc-list">
           <div class="el-pt-acc-item is-open">
             <button type="button" class="el-pt-acc-trigger">
@@ -1795,6 +1816,7 @@
             </div>
           </div>
         </div>
+        {%- endunless -%}
 
       </div>
 
@@ -1811,6 +1833,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </button>
     <img src="" alt="{{ product.title | escape }}" class="el-pt-lightbox-img" id="elPtLightboxImg-{{ section.id }}">
+    <div class="el-pt-lightbox-video-wrap" id="elPtLightboxVideoWrap-{{ section.id }}"></div>
     <button type="button" class="el-pt-lightbox-nav el-pt-lightbox-next" id="elPtLightboxNext-{{ section.id }}" aria-label="Next image">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
     </button>
@@ -1904,42 +1927,118 @@
       });
     });
 
-    // Fullscreen Lightbox Preview for Featured & Gallery Images
+    // Convert product.description <h3> sections (Made to order, About the stone, About the carving, etc.) into Accordions
+    var descCard = root.querySelector('.el-pt-description-card');
+    var dynamicAccList = document.getElementById('elPtDynamicAccList-{{ section.id }}');
+    if (descCard && dynamicAccList) {
+      var h3s = Array.prototype.slice.call(descCard.querySelectorAll('h3'));
+      var accCreated = 0;
+      h3s.forEach(function(h3) {
+        var titleText = (h3.textContent || '').trim();
+        if (/^product details$/i.test(titleText)) return;
+        var bodyNodes = [];
+        var next = h3.nextSibling;
+        while (next) {
+          if (next.nodeType === 1 && next.tagName === 'H3') break;
+          var following = next.nextSibling;
+          bodyNodes.push(next);
+          next = following;
+        }
+        if (!bodyNodes.length) return;
+        var item = document.createElement('div');
+        item.className = 'el-pt-acc-item' + (accCreated === 0 ? ' is-open' : '');
+        var trig = document.createElement('button');
+        trig.type = 'button';
+        trig.className = 'el-pt-acc-trigger';
+        trig.innerHTML = '<span>' + titleText + '</span><span>' + (accCreated === 0 ? '&minus;' : '&plus;') + '</span>';
+        var body = document.createElement('div');
+        body.className = 'el-pt-acc-body';
+        bodyNodes.forEach(function(n) { body.appendChild(n); });
+        h3.parentNode.removeChild(h3);
+        item.appendChild(trig);
+        item.appendChild(body);
+        dynamicAccList.appendChild(item);
+        accCreated++;
+      });
+      if (accCreated > 0) {
+        dynamicAccList.style.display = 'block';
+      }
+    }
+
+    // Fullscreen Lightbox Preview (Images + Video)
     var lightbox = document.getElementById('elPtLightbox-{{ section.id }}');
     var lightboxImg = document.getElementById('elPtLightboxImg-{{ section.id }}');
+    var lightboxVideoWrap = document.getElementById('elPtLightboxVideoWrap-{{ section.id }}');
     var lightboxClose = document.getElementById('elPtLightboxClose-{{ section.id }}');
     var lightboxPrev = document.getElementById('elPtLightboxPrev-{{ section.id }}');
     var lightboxNext = document.getElementById('elPtLightboxNext-{{ section.id }}');
     var lightboxCounter = document.getElementById('elPtLightboxCounter-{{ section.id }}');
     var zoomBtn = document.getElementById('elPtZoomBtn-{{ section.id }}');
-    var imageUrls = [];
+    var mediaItems = [];
     thumbs.forEach(function(t) {
-      if (t.getAttribute('data-media-type') !== 'video') {
-        var src = t.getAttribute('data-src');
-        if (src) imageUrls.push(src);
+      var mType = t.getAttribute('data-media-type') || 'image';
+      var src = t.getAttribute('data-src');
+      if (mType === 'video') {
+        mediaItems.push({ type: 'video', src: src });
+      } else if (src) {
+        mediaItems.push({ type: 'image', src: src });
       }
     });
-    if (!imageUrls.length && mainImg && mainImg.src) imageUrls.push(mainImg.src);
+    if (!mediaItems.length && mainImg && mainImg.src) {
+      mediaItems.push({ type: 'image', src: mainImg.src });
+    }
     var currentLbIndex = 0;
 
+    function stopLightboxVideo() {
+      if (!lightboxVideoWrap) return;
+      var v = lightboxVideoWrap.querySelector('video');
+      if (v) v.pause();
+      lightboxVideoWrap.innerHTML = '';
+      lightboxVideoWrap.style.display = 'none';
+    }
+
     function updateLightboxSlide(idx) {
-      if (!imageUrls.length) return;
-      currentLbIndex = (idx + imageUrls.length) % imageUrls.length;
-      if (lightboxImg) lightboxImg.src = imageUrls[currentLbIndex];
-      if (lightboxCounter) lightboxCounter.textContent = (currentLbIndex + 1) + ' / ' + imageUrls.length;
-      var showNav = imageUrls.length > 1;
+      if (!mediaItems.length) return;
+      currentLbIndex = (idx + mediaItems.length) % mediaItems.length;
+      var item = mediaItems[currentLbIndex];
+      stopLightboxVideo();
+      if (item.type === 'video' && lightboxVideoWrap && videoWrap) {
+        if (lightboxImg) lightboxImg.style.display = 'none';
+        lightboxVideoWrap.innerHTML = videoWrap.innerHTML;
+        lightboxVideoWrap.style.display = 'flex';
+        var lv = lightboxVideoWrap.querySelector('video');
+        if (lv) {
+          lv.muted = true;
+          lv.controls = true;
+          lv.currentTime = 0;
+          lv.play().catch(function() {});
+        }
+      } else {
+        if (lightboxImg) {
+          lightboxImg.style.display = 'block';
+          lightboxImg.src = item.src;
+        }
+      }
+      if (lightboxCounter) lightboxCounter.textContent = (currentLbIndex + 1) + ' / ' + mediaItems.length;
+      var showNav = mediaItems.length > 1;
       if (lightboxPrev) lightboxPrev.style.display = showNav ? 'flex' : 'none';
       if (lightboxNext) lightboxNext.style.display = showNav ? 'flex' : 'none';
     }
 
     function openLightbox() {
-      if (!lightbox) return;
-      var currentTopSrc = mainImg && mainImg.src ? mainImg.src : '';
-      if (currentTopSrc && imageUrls.indexOf(currentTopSrc) === -1) {
-        imageUrls.unshift(currentTopSrc);
+      if (!lightbox || !mediaItems.length) return;
+      var activeThumb = root.querySelector('.el-pt-thumb.is-active');
+      var foundIdx = -1;
+      if (activeThumb && activeThumb.getAttribute('data-media-type') === 'video') {
+        foundIdx = mediaItems.findIndex(function(m) { return m.type === 'video'; });
+      } else {
+        var currentTopSrc = mainImg && mainImg.src ? mainImg.src : '';
+        foundIdx = mediaItems.findIndex(function(m) { return m.type === 'image' && m.src === currentTopSrc; });
+        if (foundIdx === -1 && currentTopSrc) {
+          mediaItems.unshift({ type: 'image', src: currentTopSrc });
+          foundIdx = 0;
+        }
       }
-      if (!imageUrls.length) return;
-      var foundIdx = imageUrls.indexOf(currentTopSrc);
       updateLightboxSlide(foundIdx >= 0 ? foundIdx : 0);
       lightbox.classList.add('is-open');
       lightbox.removeAttribute('inert');
@@ -1949,6 +2048,7 @@
 
     function closeLightbox() {
       if (!lightbox) return;
+      stopLightboxVideo();
       lightbox.classList.remove('is-open');
       lightbox.setAttribute('inert', '');
       lightbox.setAttribute('aria-hidden', 'true');
@@ -2158,7 +2258,20 @@
     accTriggers.forEach(function(trig) {
       trig.addEventListener('click', function() {
         var item = trig.closest('.el-pt-acc-item');
-        item.classList.toggle('is-open');
+        var list = item ? item.closest('.el-pt-acc-list') : null;
+        var wasOpen = item.classList.contains('is-open');
+        if (list) {
+          list.querySelectorAll('.el-pt-acc-item').forEach(function(other) {
+            other.classList.remove('is-open');
+            var spans = other.querySelectorAll('.el-pt-acc-trigger span');
+            if (spans.length > 1) spans[spans.length - 1].innerHTML = '&plus;';
+          });
+        }
+        if (!wasOpen) {
+          item.classList.add('is-open');
+          var spans = trig.querySelectorAll('span');
+          if (spans.length > 1) spans[spans.length - 1].innerHTML = '&minus;';
+        }
       });
     });
 
