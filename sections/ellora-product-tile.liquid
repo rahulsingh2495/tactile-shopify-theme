@@ -1355,9 +1355,7 @@
               {%- else -%}
                 {%- assign pt_img_count = pt_img_count | plus: 1 -%}
                 {%- assign is_thumb_active = false -%}
-                {%- if product.selected_or_first_available_variant.featured_media and product.selected_or_first_available_variant.featured_media.id == media.id -%}
-                  {%- assign is_thumb_active = true -%}
-                {%- elsif product.selected_or_first_available_variant.featured_media == nil and forloop.first -%}
+                {%- if forloop.first -%}
                   {%- assign is_thumb_active = true -%}
                 {%- endif -%}
                 {%- assign is_ai_render = false -%}
@@ -1435,7 +1433,7 @@
 
         <div class="el-pt-main-media">
           <img id="elPtMainImage-{{ section.id }}" 
-               src="{% if product.selected_or_first_available_variant.featured_image %}{{ product.selected_or_first_available_variant.featured_image | image_url: width: 1200 }}{% elsif product.featured_image %}{{ product.featured_image | image_url: width: 1200 }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1200&auto=format&fit=crop{% endif %}" 
+               src="{% if product.featured_image %}{{ product.featured_image | image_url: width: 1400 }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1200&auto=format&fit=crop{% endif %}" 
                alt="{{ product.title | default: 'Roman Travertine Honed Slab' | escape }}" 
                loading="eager">
 
@@ -1583,7 +1581,7 @@
               <div class="el-pt-option-group" data-option-index="{{ forloop.index0 }}" style="margin-bottom: 18px;">
                 <div class="el-pt-opt-header" style="display:flex; align-items:baseline; gap:6px; margin-bottom:8px;">
                   <span class="el-pt-option-label" style="margin-bottom:0;">{{ option.name }}</span>
-                  <span class="el-pt-opt-selected" data-header-val="{{ forloop.index0 }}" style="font-size:13px; font-weight:600; color:var(--el-pt-primary);">: {{ option.selected_value }}</span>
+                  <span class="el-pt-opt-selected" data-header-val="{{ forloop.index0 }}" style="font-size:13px; font-weight:600; color:var(--el-pt-primary);"></span>
                 </div>
 
                 {%- if is_color -%}
@@ -1616,7 +1614,7 @@
                       {%- endif -%}
 
                       <button type="button" 
-                              class="el-pt-pill-btn el-pt-swatch-btn {% if option.selected_value == value %}is-active{% endif %}" 
+                              class="el-pt-pill-btn el-pt-swatch-btn" 
                               data-option-index="{{ forloop.parentloop.index0 }}" 
                               data-value="{{ value | escape }}"
                               title="{{ value | escape }}">
@@ -1629,7 +1627,7 @@
                   <div class="el-pt-pills-list">
                     {%- for value in option.values -%}
                       <button type="button" 
-                              class="el-pt-pill-btn {% if option.selected_value == value %}is-active{% endif %}" 
+                              class="el-pt-pill-btn" 
                               data-option-index="{{ forloop.parentloop.index0 }}" 
                               data-value="{{ value | escape }}">
                         {{ value }}
@@ -1996,9 +1994,9 @@
         var o3 = opt.getAttribute('data-opt3') || '';
 
         var matches = true;
-        if (selectedVals[0] !== undefined && o1 !== selectedVals[0]) matches = false;
-        if (selectedVals[1] !== undefined && o2 !== selectedVals[1]) matches = false;
-        if (selectedVals[2] !== undefined && o3 !== selectedVals[2]) matches = false;
+        if (selectedVals[0] !== undefined && selectedVals[0] !== '' && o1 !== selectedVals[0]) matches = false;
+        if (selectedVals[1] !== undefined && selectedVals[1] !== '' && o2 !== selectedVals[1]) matches = false;
+        if (selectedVals[2] !== undefined && selectedVals[2] !== '' && o3 !== selectedVals[2]) matches = false;
 
         if (matches) {
           matchedOpt = opt;
@@ -2238,6 +2236,14 @@
     var addBtn = root.querySelector('#elTileAddToCart');
     if (addBtn) {
       addBtn.addEventListener('click', function() {
+        var hasOptionGroups = root.querySelectorAll('.el-pt-option-group').length > 0;
+        var hasSelectedPill = root.querySelector('.el-pt-pill-btn.is-active');
+        if (hasOptionGroups && !hasSelectedPill) {
+          var prevHtml = addBtn.innerHTML;
+          addBtn.textContent = 'Please select Panel Size';
+          setTimeout(function() { addBtn.innerHTML = prevHtml; }, 1800);
+          return;
+        }
         addBtn.textContent = 'Adding...';
         // Add via AJAX
         var variantId = currentVariantId || {{ product.selected_or_first_available_variant.id | default: 0 }};
