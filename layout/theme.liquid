@@ -498,5 +498,75 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
+
+    <style>
+      .el-hindi-sub {
+        font-size: 0.56em;
+        font-weight: 400;
+        line-height: 1;
+        opacity: 0.88;
+        vertical-align: baseline;
+      }
+    </style>
+    <script>
+      (function() {
+        var devanagariRe = /(\([^)]*[\u0900-\u097F][^)]*\)|[\u0900-\u097F][\u0900-\u097F\s]*)/g;
+        function formatHindiInNode(root) {
+          if (!root) return;
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          var textNodes = [];
+          var node;
+          while ((node = walker.nextNode())) {
+            if (!node.parentElement) continue;
+            var tag = node.parentElement.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'TITLE') continue;
+            if (node.parentElement.classList && node.parentElement.classList.contains('el-hindi-sub')) continue;
+            if (/[\u0900-\u097F]/.test(node.nodeValue)) {
+              textNodes.push(node);
+            }
+          }
+          textNodes.forEach(function(tNode) {
+            var val = tNode.nodeValue;
+            var frag = document.createDocumentFragment();
+            var lastIdx = 0;
+            devanagariRe.lastIndex = 0;
+            var m;
+            while ((m = devanagariRe.exec(val)) !== null) {
+              if (m.index > lastIdx) {
+                frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+              }
+              var span = document.createElement('span');
+              span.className = 'el-hindi-sub';
+              span.textContent = m[0];
+              frag.appendChild(span);
+              lastIdx = devanagariRe.lastIndex;
+            }
+            if (lastIdx < val.length) {
+              frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+            }
+            if (tNode.parentNode) {
+              tNode.parentNode.replaceChild(frag, tNode);
+            }
+          });
+        }
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', function() { formatHindiInNode(document.body); });
+        } else {
+          formatHindiInNode(document.body);
+        }
+        if (typeof MutationObserver !== 'undefined') {
+          var obs = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mut) {
+              mut.addedNodes.forEach(function(n) {
+                if (n.nodeType === 1 && !(n.classList && n.classList.contains('el-hindi-sub'))) {
+                  formatHindiInNode(n);
+                }
+              });
+            });
+          });
+          if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+        }
+      })();
+    </script>
   </body>
 </html>
